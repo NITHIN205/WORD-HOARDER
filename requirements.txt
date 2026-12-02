@@ -1,0 +1,9 @@
+# WordHoard — Python dependencies
+# Already present in .venv: fastapi, uvicorn, pydantic, psycopg[binary], python-dotenv
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+# NEW — required for Argon2id and AES-256-GCM
+cryptography>=44.0

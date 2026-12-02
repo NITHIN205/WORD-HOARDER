@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1530 1090" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1530" height="1090" fill="#ffffff"/>
+<text x="765.0" y="16" text-anchor="middle" font-size="17" font-weight="700" fill="#0b3d2a">WordHoard v3 — Entity Relationship Diagram (14 tables, crow's-foot notation)</text>
+<rect x="30" y="50" width="300" height="216" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="30" y="50" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="30" y="76" width="300" height="8" fill="#0e8f5b"/>
+<text x="180.0" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">users</text>
+<text x="38" y="100" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="82" y="100" font-size="12" font-weight="700" fill="#111">user_id SERIAL</text>
+<text x="38" y="122" font-size="10.5" font-weight="700" fill="#b45309">UQ</text>
+<text x="82" y="122" font-size="12" font-weight="400" fill="#111">username VARCHAR(50)</text>
+<text x="82" y="144" font-size="12" font-weight="400" fill="#111">master_password_hash TEXT</text>
+<text x="82" y="166" font-size="12" font-weight="400" fill="#111">kdf_salt BYTEA</text>
+<text x="82" y="188" font-size="12" font-weight="400" fill="#111">wrapped_vault_key BYTEA</text>
+<text x="82" y="210" font-size="12" font-weight="400" fill="#111">auto_lock_minutes SMALLINT</text>
+<text x="82" y="232" font-size="12" font-weight="400" fill="#111">created_at TIMESTAMPTZ</text>
+<text x="82" y="254" font-size="12" font-weight="400" fill="#111">password_changed_at TIMESTAMPTZ</text>
+<rect x="30" y="300" width="300" height="106" rx="7" fill="#f3fbf7" stroke="#6d28d9" stroke-width="2"/>
+<rect x="30" y="300" width="300" height="34" rx="7" fill="#6d28d9"/><rect x="30" y="326" width="300" height="8" fill="#6d28d9"/>
+<text x="180.0" y="322" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">categories</text>
+<text x="38" y="350" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="82" y="350" font-size="12" font-weight="700" fill="#111">category_id SERIAL</text>
+<text x="38" y="372" font-size="10.5" font-weight="700" fill="#b45309">UQ</text>
+<text x="82" y="372" font-size="12" font-weight="400" fill="#111">category_name VARCHAR(40)</text>
+<text x="82" y="394" font-size="12" font-weight="400" fill="#111">description VARCHAR(200)</text>
+<rect x="30" y="500" width="300" height="150" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="30" y="500" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="30" y="526" width="300" height="8" fill="#0e8f5b"/>
+<text x="180.0" y="522" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">tags</text>
+<text x="38" y="550" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="82" y="550" font-size="12" font-weight="700" fill="#111">tag_id SERIAL</text>
+<text x="38" y="572" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="82" y="572" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="38" y="594" font-size="10.5" font-weight="700" fill="#b45309">UQ</text>
+<text x="82" y="594" font-size="12" font-weight="400" fill="#111">(user_id, tag_name)</text>
+<text x="82" y="616" font-size="12" font-weight="400" fill="#111">tag_name VARCHAR(30)</text>
+<text x="82" y="638" font-size="12" font-weight="400" fill="#111">created_at TIMESTAMPTZ</text>
+<rect x="30" y="690" width="300" height="150" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="30" y="690" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="30" y="716" width="300" height="8" fill="#0e8f5b"/>
+<text x="180.0" y="712" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">settings</text>
+<text x="38" y="740" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="82" y="740" font-size="12" font-weight="700" fill="#111">setting_id SERIAL</text>
+<text x="38" y="762" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="82" y="762" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="38" y="784" font-size="10.5" font-weight="700" fill="#b45309">UQ</text>
+<text x="82" y="784" font-size="12" font-weight="400" fill="#111">(user_id, setting_name)</text>
+<text x="82" y="806" font-size="12" font-weight="400" fill="#111">setting_name VARCHAR(40)</text>
+<text x="82" y="828" font-size="12" font-weight="400" fill="#111">setting_value VARCHAR(100)</text>
+<rect x="30" y="880" width="300" height="128" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="30" y="880" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="30" y="906" width="300" height="8" fill="#0e8f5b"/>
+<text x="180.0" y="902" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">security_score_history</text>
+<text x="38" y="930" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="82" y="930" font-size="12" font-weight="700" fill="#111">score_id BIGSERIAL</text>
+<text x="38" y="952" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="82" y="952" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="82" y="974" font-size="12" font-weight="400" fill="#111">security_score SMALLINT</text>
+<text x="82" y="996" font-size="12" font-weight="400" fill="#111">recorded_at TIMESTAMPTZ</text>
+<rect x="420" y="200" width="300" height="348" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="420" y="200" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="420" y="226" width="300" height="8" fill="#0e8f5b"/>
+<text x="570.0" y="222" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">credentials</text>
+<text x="428" y="250" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="472" y="250" font-size="12" font-weight="700" fill="#111">credential_id SERIAL</text>
+<text x="428" y="272" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="472" y="272" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="428" y="294" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="472" y="294" font-size="12" font-weight="400" fill="#111">category_id &#8594; categories</text>
+<text x="472" y="316" font-size="12" font-weight="400" fill="#111">website_name VARCHAR(100)</text>
+<text x="472" y="338" font-size="12" font-weight="400" fill="#111">website_url VARCHAR(2048)</text>
+<text x="472" y="360" font-size="12" font-weight="400" fill="#111">username_encrypted BYTEA</text>
+<text x="472" y="382" font-size="12" font-weight="400" fill="#111">username_fingerprint CHAR(64)</text>
+<text x="472" y="404" font-size="12" font-weight="400" fill="#111">password_encrypted BYTEA</text>
+<text x="472" y="426" font-size="12" font-weight="400" fill="#111">notes_encrypted BYTEA</text>
+<text x="472" y="448" font-size="12" font-weight="400" fill="#111">is_favorite BOOLEAN</text>
+<text x="472" y="470" font-size="12" font-weight="400" fill="#111">created_at TIMESTAMPTZ</text>
+<text x="472" y="492" font-size="12" font-weight="400" fill="#111">updated_at TIMESTAMPTZ</text>
+<text x="472" y="514" font-size="12" font-weight="400" fill="#111">last_password_change TIMESTAMPTZ</text>
+<text x="472" y="536" font-size="12" font-weight="400" fill="#111">deleted_at TIMESTAMPTZ (soft delete)</text>
+<rect x="420" y="600" width="300" height="106" rx="7" fill="#f3fbf7" stroke="#b45309" stroke-width="2"/>
+<rect x="420" y="600" width="300" height="34" rx="7" fill="#b45309"/><rect x="420" y="626" width="300" height="8" fill="#b45309"/>
+<text x="570.0" y="622" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">credential_tags</text>
+<text x="428" y="650" font-size="10.5" font-weight="700" fill="#b45309">PK,FK</text>
+<text x="472" y="650" font-size="12" font-weight="700" fill="#111">credential_id &#8594; credentials</text>
+<text x="428" y="672" font-size="10.5" font-weight="700" fill="#b45309">PK,FK</text>
+<text x="472" y="672" font-size="12" font-weight="700" fill="#111">tag_id &#8594; tags</text>
+<text x="472" y="694" font-size="12" font-weight="400" fill="#111">tagged_at TIMESTAMPTZ</text>
+<rect x="810" y="50" width="300" height="128" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="810" y="50" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="810" y="76" width="300" height="8" fill="#0e8f5b"/>
+<text x="960.0" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">password_history</text>
+<text x="818" y="100" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="862" y="100" font-size="12" font-weight="700" fill="#111">history_id SERIAL</text>
+<text x="818" y="122" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="862" y="122" font-size="12" font-weight="400" fill="#111">credential_id &#8594; credentials</text>
+<text x="862" y="144" font-size="12" font-weight="400" fill="#111">previous_password_encrypted BYTEA</text>
+<text x="862" y="166" font-size="12" font-weight="400" fill="#111">changed_at TIMESTAMPTZ</text>
+<rect x="810" y="220" width="300" height="150" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="810" y="220" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="810" y="246" width="300" height="8" fill="#0e8f5b"/>
+<text x="960.0" y="242" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">password_metrics</text>
+<text x="818" y="270" font-size="10.5" font-weight="700" fill="#b45309">PK,FK</text>
+<text x="862" y="270" font-size="12" font-weight="700" fill="#111">credential_id &#8594; credentials</text>
+<text x="862" y="292" font-size="12" font-weight="400" fill="#111">password_length SMALLINT</text>
+<text x="862" y="314" font-size="12" font-weight="400" fill="#111">strength_score SMALLINT</text>
+<text x="862" y="336" font-size="12" font-weight="400" fill="#111">password_fingerprint CHAR(64)</text>
+<text x="862" y="358" font-size="12" font-weight="400" fill="#111">analyzed_at TIMESTAMPTZ</text>
+<rect x="810" y="410" width="300" height="172" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="810" y="410" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="810" y="436" width="300" height="8" fill="#0e8f5b"/>
+<text x="960.0" y="432" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">security_audit</text>
+<text x="818" y="460" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="862" y="460" font-size="12" font-weight="700" fill="#111">audit_id BIGSERIAL</text>
+<text x="818" y="482" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="862" y="482" font-size="12" font-weight="400" fill="#111">credential_id &#8594; credentials</text>
+<text x="818" y="504" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="862" y="504" font-size="12" font-weight="400" fill="#111">issue_type &#8594; audit_issue_types</text>
+<text x="862" y="526" font-size="12" font-weight="400" fill="#111">detected_at TIMESTAMPTZ</text>
+<text x="862" y="548" font-size="12" font-weight="400" fill="#111">resolved_at TIMESTAMPTZ</text>
+<text x="862" y="570" font-size="12" font-weight="400" fill="#111">resolution VARCHAR(10)</text>
+<rect x="810" y="630" width="300" height="216" rx="7" fill="#f3fbf7" stroke="#0e8f5b" stroke-width="2"/>
+<rect x="810" y="630" width="300" height="34" rx="7" fill="#0e8f5b"/><rect x="810" y="656" width="300" height="8" fill="#0e8f5b"/>
+<text x="960.0" y="652" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">secure_notes</text>
+<text x="818" y="680" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="862" y="680" font-size="12" font-weight="700" fill="#111">note_id SERIAL</text>
+<text x="818" y="702" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="862" y="702" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="818" y="724" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="862" y="724" font-size="12" font-weight="400" fill="#111">category_id &#8594; note_categories</text>
+<text x="862" y="746" font-size="12" font-weight="400" fill="#111">title VARCHAR(120)</text>
+<text x="862" y="768" font-size="12" font-weight="400" fill="#111">content_encrypted BYTEA</text>
+<text x="862" y="790" font-size="12" font-weight="400" fill="#111">created_at TIMESTAMPTZ</text>
+<text x="862" y="812" font-size="12" font-weight="400" fill="#111">updated_at TIMESTAMPTZ</text>
+<text x="862" y="834" font-size="12" font-weight="400" fill="#111">deleted_at TIMESTAMPTZ (soft delete)</text>
+<rect x="1200" y="50" width="300" height="194" rx="7" fill="#f3fbf7" stroke="#475569" stroke-width="2"/>
+<rect x="1200" y="50" width="300" height="34" rx="7" fill="#475569"/><rect x="1200" y="76" width="300" height="8" fill="#475569"/>
+<text x="1350.0" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">audit_log</text>
+<text x="1208" y="100" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1252" y="100" font-size="12" font-weight="700" fill="#111">audit_id BIGSERIAL</text>
+<text x="1208" y="122" font-size="10.5" font-weight="700" fill="#b45309">FK</text>
+<text x="1252" y="122" font-size="12" font-weight="400" fill="#111">user_id &#8594; users</text>
+<text x="1252" y="144" font-size="12" font-weight="400" fill="#111">credential_id INT (no FK)</text>
+<text x="1252" y="166" font-size="12" font-weight="400" fill="#111">action VARCHAR(30)</text>
+<text x="1252" y="188" font-size="12" font-weight="400" fill="#111">website_name VARCHAR(100)</text>
+<text x="1252" y="210" font-size="12" font-weight="400" fill="#111">details VARCHAR(300)</text>
+<text x="1252" y="232" font-size="12" font-weight="400" fill="#111">occurred_at TIMESTAMPTZ</text>
+<rect x="1200" y="410" width="300" height="128" rx="7" fill="#f3fbf7" stroke="#6d28d9" stroke-width="2"/>
+<rect x="1200" y="410" width="300" height="34" rx="7" fill="#6d28d9"/><rect x="1200" y="436" width="300" height="8" fill="#6d28d9"/>
+<text x="1350.0" y="432" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">audit_issue_types</text>
+<text x="1208" y="460" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1252" y="460" font-size="12" font-weight="700" fill="#111">issue_type VARCHAR(30)</text>
+<text x="1252" y="482" font-size="12" font-weight="400" fill="#111">label VARCHAR(60)</text>
+<text x="1252" y="504" font-size="12" font-weight="400" fill="#111">severity VARCHAR(10)</text>
+<text x="1252" y="526" font-size="12" font-weight="400" fill="#111">recommended_action VARCHAR(200)</text>
+<rect x="1200" y="700" width="300" height="84" rx="7" fill="#f3fbf7" stroke="#6d28d9" stroke-width="2"/>
+<rect x="1200" y="700" width="300" height="34" rx="7" fill="#6d28d9"/><rect x="1200" y="726" width="300" height="8" fill="#6d28d9"/>
+<text x="1350.0" y="722" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">note_categories</text>
+<text x="1208" y="750" font-size="10.5" font-weight="700" fill="#b45309">PK</text>
+<text x="1252" y="750" font-size="12" font-weight="700" fill="#111">note_category_id SERIAL</text>
+<text x="1208" y="772" font-size="10.5" font-weight="700" fill="#b45309">UQ</text>
+<text x="1252" y="772" font-size="12" font-weight="400" fill="#111">category_name VARCHAR(40)</text>
+<polyline points="330,230 420,230" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M339,223 L339,237 M344,223 L344,237" stroke="#333" stroke-width="2"/>
+<path d="M420,222 L407,230 L420,238" fill="none" stroke="#333" stroke-width="2"/><circle cx="400" cy="230" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="375" y="223" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">owns</text>
+<polyline points="330,350 420,350" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M339,343 L339,357 M344,343 L344,357" stroke="#333" stroke-width="2"/>
+<path d="M420,342 L407,350 L420,358" fill="none" stroke="#333" stroke-width="2"/><circle cx="400" cy="350" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="375" y="343" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">classifies</text>
+<polyline points="30,120 14,120 14,1040 960,1040 960,846" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M21,113 L21,127 M16,113 L16,127" stroke="#333" stroke-width="2"/>
+<polyline points="14,575 30,575" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M30,567 L17,575 L30,583" fill="none" stroke="#333" stroke-width="2"/><circle cx="10" cy="575" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="14,765 30,765" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M30,757 L17,765 L30,773" fill="none" stroke="#333" stroke-width="2"/><circle cx="10" cy="765" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="14,940 30,940" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M30,932 L17,940 L30,948" fill="none" stroke="#333" stroke-width="2"/><circle cx="10" cy="940" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M952,846 L960,859 L968,846" fill="none" stroke="#333" stroke-width="2"/><circle cx="960" cy="866" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="480" y="1033" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">user owns tags, settings, score history and secure notes</text>
+<polyline points="180,50 180,32 1350,32 1350,50" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M173,41 L187,41 M173,36 L187,36" stroke="#333" stroke-width="2"/>
+<path d="M1342,50 L1350,37 L1358,50" fill="none" stroke="#333" stroke-width="2"/><circle cx="1350" cy="30" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="780" y="28" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">logs</text>
+<polyline points="720,240 770,240 770,115 810,115" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M729,233 L729,247 M734,233 L734,247" stroke="#333" stroke-width="2"/>
+<path d="M810,107 L797,115 L810,123" fill="none" stroke="#333" stroke-width="2"/><circle cx="790" cy="115" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="774" y="185" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="start">history</text>
+<polyline points="720,300 810,300" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M729,293 L729,307 M734,293 L734,307" stroke="#333" stroke-width="2"/>
+<path d="M801,293 L801,307 M796,293 L796,307" stroke="#333" stroke-width="2"/>
+<text x="765" y="293" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">1 : 1</text>
+<polyline points="720,480 810,480" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M729,473 L729,487 M734,473 L734,487" stroke="#333" stroke-width="2"/>
+<path d="M810,472 L797,480 L810,488" fill="none" stroke="#333" stroke-width="2"/><circle cx="790" cy="480" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="765" y="473" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">audited</text>
+<polyline points="570,548 570,600" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M563,557 L577,557 M563,562 L577,562" stroke="#333" stroke-width="2"/>
+<path d="M562,600 L570,587 L578,600" fill="none" stroke="#333" stroke-width="2"/><circle cx="570" cy="580" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="330,630 420,630" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M339,623 L339,637 M344,623 L344,637" stroke="#333" stroke-width="2"/>
+<path d="M420,622 L407,630 L420,638" fill="none" stroke="#333" stroke-width="2"/><circle cx="400" cy="630" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="375" y="623" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">labels</text>
+<polyline points="1200,470 1110,470" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M1191,463 L1191,477 M1186,463 L1186,477" stroke="#333" stroke-width="2"/>
+<path d="M1110,462 L1123,470 L1110,478" fill="none" stroke="#333" stroke-width="2"/><circle cx="1130" cy="470" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1155" y="463" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">type of</text>
+<polyline points="1200,740 1110,740" fill="none" stroke="#333" stroke-width="2"/>
+<path d="M1191,733 L1191,747 M1186,733 L1186,747" stroke="#333" stroke-width="2"/>
+<path d="M1110,732 L1123,740 L1110,748" fill="none" stroke="#333" stroke-width="2"/><circle cx="1130" cy="740" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1155" y="733" font-size="11.5" font-style="italic" fill="#0b3d2a" text-anchor="middle">classifies</text>
+<text x="400" y="1076" font-size="11.5" fill="#444">|| exactly one   o&lt; zero or many   PK primary key   FK foreign key   UQ unique.   Purple = lookup tables, orange = junction (M:N), grey = audit trail written by triggers.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozOWJmNGNhYy1lZTZlLTQ3YWYtYjNmMS05MGYzM2YyZDU1OTUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDVRb+CG4Ku5942eZ/4Vsm4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3MzljMzdiYy1lOTcyLTQ1OWEtYTg4Yi04ZTVhZTNlYTliODBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNokK4Gtq72xY5QAIW9Yl6n1QAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg2JsppbJPvxWSCQNb5cQ2EbqQ2qKKDqOolC7r2ed0tXikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOvwWM2FuwgZXP7avSgHCyYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIBRD0AEp+Ww4SJj+V9saZmoQg5G1H8L8zQZ7Na+51CSNZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVH/Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM5YmY0Y2FjLWVlNmUtNDdhZi1iM2YxLTkwZjMzZjJkNTU5NS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjkxYTJjMGZmLWY5NDItNDUzMy05YjJhLTkwYWE2ZmU4Zjc3MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDYmymlsk+/FZIJA1vlxDYRupDaoooOo6iULuvZ53S1eKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggbo4vT+PJJQ4Y0M7tyqABQtJpAgq9uBAtcGx4RvigvTyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggKmEpI41/QhruNSOEYxHHWYIr1k3QWjOEvh2dvgzKpKx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQDgP+J4ItD4qC2/oOJaNnuXDYTJ+d0ioNu1Wpt5ExAEddRxl84aKLR4W3SoptND21yRwnP44g3vTJ36M+6IGd3Q=</c2pa:manifest></metadata></svg>

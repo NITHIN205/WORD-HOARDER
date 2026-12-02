@@ -1,0 +1,61 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    background-color: black;
+}
+
+.pbody{
+    margin: 15rem;
+    border: 5px solid rgba(3, 107, 67);
+    padding: 1rem;
+}
+
+.cont{
+    margin: 1rem;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+}
+
+.tb{
+    background-color: white;
+}
+.p_button{
+    background-color: rgba(3, 107, 67);
+    color: white;
+    border-color: rgb(3, 107, 67);
+    border-style: solid;
+    border-radius: 2pc;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.3rem;
+    padding: 0.5rem;
+}
+.p_button:hover{
+    
+    border-color: rgb(1, 79, 49);
+    opacity: 0.8;
+}
+.p_button:active{
+    
+    border-color: rgb(1, 79, 49);
+    opacity: 0.6;
+}
+
+.text{
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.5rem;
+}
+
+.flex-container{
+    display: flex;
+
+}
+
+.flex-item{
+    flex: 1;
+}

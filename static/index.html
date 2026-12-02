@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WordHoard — Local Password Manager</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/api.js" defer></script>
+  <script src="/static/js/charts.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <!-- ============================ LOCK SCREEN ============================ -->
+  <section id="lock-screen" class="lock" aria-labelledby="lock-title">
+    <div class="lock-art" aria-hidden="true">
+      <svg class="dial" viewBox="0 0 200 200">
+        <circle class="dial-ring" cx="100" cy="100" r="92"/>
+        <g class="dial-ticks"></g>
+        <circle class="dial-core" cx="100" cy="100" r="58"/>
+        <g class="dial-handle">
+          <rect x="94" y="52" width="12" height="96" rx="6"/>
+          <rect x="52" y="94" width="96" height="12" rx="6"/>
+        </g>
+        <circle class="dial-hub" cx="100" cy="100" r="14"/>
+      </svg>
+    </div>
+
+    <div class="lock-panel">
+      <h1 id="lock-title" class="brand">Word<span>Hoard</span></h1>
+      <p class="lock-sub" id="lock-sub">Your passwords, encrypted on this Mac.</p>
+
+      <form id="unlock-form" class="lock-form" novalidate>
+        <label for="unlock-username">Username</label>
+        <input id="unlock-username" name="username" autocomplete="username" required>
+        <label for="unlock-password">Master password</label>
+        <div class="pw-field">
+          <input id="unlock-password" name="master_password" type="password" autocomplete="current-password" required>
+          <button type="button" class="icon-btn" data-toggle-pw="unlock-password" aria-label="Show password">Show</button>
+        </div>
+        <p class="form-error" id="unlock-error" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit" id="unlock-btn">Unlock vault</button>
+      </form>
+
+      <form id="setup-form" class="lock-form" hidden novalidate>
+        <p class="setup-note">First run: create the owner of this vault. The master password can't be recovered, so store it somewhere safe.</p>
+        <label for="setup-username">Username</label>
+        <input id="setup-username" name="username" autocomplete="username" required minlength="3" maxlength="50">
+        <label for="setup-password">Master password <small>(10+ characters)</small></label>
+        <div class="pw-field">
+          <input id="setup-password" name="master_password" type="password" autocomplete="new-password" required minlength="10">
+          <button type="button" class="icon-btn" data-toggle-pw="setup-password" aria-label="Show password">Show</button>
+        </div>
+        <div class="meter" aria-live="polite"><div class="meter-bar" id="setup-meter"></div></div>
+        <p class="meter-text" id="setup-meter-text"></p>
+        <label for="setup-confirm">Confirm master password</label>
+        <input id="setup-confirm" type="password" autocomplete="new-password" required>
+        <p class="form-error" id="setup-error" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit" id="setup-btn">Create vault</button>
+      </form>
+
+      <p class="db-status" id="lock-db-status"></p>
+    </div>
+  </section>
+
+  <!-- ============================== APP SHELL ============================= -->
+  <div id="app" class="shell" hidden>
+    <nav class="sidebar" aria-label="Main">
+      <div class="side-brand"><span class="mini-dial" aria-hidden="true"></span><span class="wm">Word<span>Hoard</span></span></div>
+      <a href="#dashboard" data-page="dashboard"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Dashboard</a>
+      <a href="#vault" data-page="vault"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Vault</a>
+      <a href="#favorites" data-page="favorites"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Favorites</a>
+      <a href="#notes" data-page="notes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Secure notes</a>
+      <a href="#generator" data-page="generator"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>Generator</a>
+      <a href="#audit" data-page="audit"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Security audit</a>
+      <a href="#analytics" data-page="analytics"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/></svg>Analytics</a>
+      <a href="#activity" data-page="activity"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Activity</a>
+      <a href="#sql" data-page="sql"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>SQL Lab</a>
+      <a href="#transfer" data-page="transfer"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></svg>Import & export</a>
+      <a href="#trash" data-page="trash"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Trash</a>
+      <a href="#settings" data-page="settings"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+      <div class="side-foot">
+        <span id="who"></span>
+        <button class="btn btn-ghost" id="lock-btn" type="button">Lock vault</button>
+      </div>
+    </nav>
+
+    <main class="main">
+      <!-- ------------------------------ DASHBOARD -->
+      <section class="page" id="page-dashboard" hidden>
+        <header class="page-head">
+          <div><h2>Dashboard</h2><p class="muted">Live from PostgreSQL aggregates.</p></div>
+          <div class="row actions">
+            <button class="btn btn-primary" data-action="new-credential">Add password</button>
+            <a class="btn" href="#vault">Open vault</a>
+            <a class="btn" href="#generator">Generate password</a>
+            <a class="btn" href="#audit">Security audit</a>
+            <a class="btn" href="#analytics">Analytics</a>
+            <button class="btn btn-ghost" type="button" data-action="lock">Lock vault</button>
+          </div>
+        </header>
+        <div class="dash-grid">
+          <div class="panel score-panel">
+            <div id="score-gauge"></div>
+            <div>
+              <h3>Vault security score</h3>
+              <p class="muted" id="score-caption"></p>
+              <ul class="issue-list" id="issue-list"></ul>
+            </div>
+          </div>
+          <div class="stats" id="stat-tiles"></div>
+          <div class="panel"><h3>Categories</h3><div id="chart-dash-categories"></div></div>
+          <div class="panel"><h3>Strength</h3><div id="chart-dash-strength"></div></div>
+          <div class="panel"><h3>Recently added</h3><ul class="recent" id="recent-list"></ul></div>
+          <div class="panel span-2"><h3>Open security issues by type</h3><div id="chart-dash-issues"></div></div>
+          <div class="panel"><h3>Passwords per category</h3><div id="chart-dash-catbars"></div></div>
+          <div class="panel span-3"><h3>Added per month (last 12 months)</h3><div id="chart-dash-activity"></div></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ VAULT -->
+      <section class="page" id="page-vault" hidden>
+        <header class="page-head">
+          <div><h2>Vault</h2><p class="muted" id="vault-count"></p></div>
+          <button class="btn btn-primary" data-action="new-credential">Add password</button>
+        </header>
+        <div class="toolbar">
+          <input type="search" id="vault-search" placeholder="Search website, username or category" aria-label="Search">
+          <select id="vault-category" aria-label="Category"><option value="">All categories</option></select>
+          <select id="vault-tag" aria-label="Tag"><option value="">All tags</option></select>
+          <select id="vault-strength" aria-label="Strength">
+            <option value="">Any strength</option><option>Weak</option><option>Moderate</option><option>Strong</option>
+          </select>
+          <select id="vault-status" aria-label="Status">
+            <option value="">Any status</option><option value="weak">Weak</option>
+            <option value="reused">Reused</option><option value="stale">Needs update</option>
+          </select>
+          <select id="vault-sort" aria-label="Sort">
+            <option value="created:desc">Newest first</option>
+            <option value="created:asc">Oldest first</option>
+            <option value="updated:desc">Recently updated</option>
+            <option value="website:asc">Website A–Z</option>
+            <option value="website:desc">Website Z–A</option>
+            <option value="strength:asc">Weakest first</option>
+            <option value="category:asc">Category A–Z</option>
+          </select>
+          <label class="check"><input type="checkbox" id="vault-favs"> Favorites</label>
+        </div>
+        <div class="table-wrap">
+          <table class="vault-table">
+            <thead><tr><th></th><th>Website</th><th>Username</th><th>Password</th><th>Category</th><th>Strength</th><th>Updated</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="vault-body"></tbody>
+          </table>
+          <div class="empty" id="vault-empty" hidden></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ FAVORITES -->
+      <section class="page" id="page-favorites" hidden>
+        <header class="page-head"><div><h2>Favorites</h2><p class="muted" id="fav-count"></p></div></header>
+        <div class="toolbar toolbar-sm">
+          <input type="search" id="fav-search" placeholder="Search favorites" aria-label="Search favorites">
+          <select id="fav-sort" aria-label="Sort">
+            <option value="website:asc">Website A–Z</option><option value="updated:desc">Recently updated</option>
+            <option value="created:desc">Newest first</option><option value="strength:asc">Weakest first</option>
+          </select>
+        </div>
+        <div class="card-grid" id="fav-grid"></div>
+        <div class="empty" id="fav-empty" hidden>No favorites yet. Click the ★ next to a password in the Vault to add one.</div>
+      </section>
+
+      <!-- ------------------------------ SECURE NOTES -->
+      <section class="page" id="page-notes" hidden>
+        <header class="page-head">
+          <div><h2>Secure notes</h2><p class="muted">Recovery codes, Wi-Fi keys, security answers. Content is AES-256-GCM encrypted; titles stay searchable, so keep secrets in the content.</p></div>
+          <button class="btn btn-primary" type="button" id="note-new">New note</button>
+        </header>
+        <div class="toolbar toolbar-sm">
+          <input type="search" id="note-search" placeholder="Search titles or categories" aria-label="Search notes">
+          <select id="note-cat-filter" aria-label="Category"><option value="">All categories</option></select>
+          <select id="note-sort" aria-label="Sort"><option value="updated">Recently updated</option><option value="title">Title A–Z</option><option value="created">Newest first</option></select>
+        </div>
+        <div class="card-grid" id="note-grid"></div>
+        <div class="empty" id="note-empty" hidden></div>
+      </section>
+
+      <!-- ------------------------------ SECURITY AUDIT -->
+      <section class="page" id="page-audit" hidden>
+        <header class="page-head">
+          <div><h2>Security audit</h2><p class="muted">Checks run inside PostgreSQL (<code>refresh_security_audit()</code>) every time this page opens.</p></div>
+        </header>
+        <div class="stats" id="audit-tiles"></div>
+        <div class="toolbar toolbar-sm">
+          <select id="audit-status" aria-label="Status"><option value="open">Open</option><option value="resolved">Resolved</option><option value="all">All</option></select>
+          <select id="audit-type" aria-label="Issue type"><option value="">All issue types</option></select>
+          <select id="audit-severity" aria-label="Severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+          <select id="audit-sort" aria-label="Sort">
+            <option value="severity:asc">Most severe first</option><option value="detected:desc">Newest first</option>
+            <option value="website:asc">Website A–Z</option><option value="issue:asc">Issue type</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead><tr><th>Issue</th><th>Website</th><th>Severity</th><th>Detected</th><th>Recommended action</th><th></th></tr></thead>
+            <tbody id="audit-body"></tbody>
+          </table>
+          <div class="empty" id="audit-empty" hidden></div>
+        </div>
+        <div class="panel reminders">
+          <h3 id="reminder-title">Password-age reminders</h3>
+          <p class="muted">Passwords not changed within the reminder age set in Settings. This is a reminder only; WordHoard can't know whether a website has expired a password.</p>
+          <div class="table-wrap"><table><thead><tr><th>Website</th><th>Category</th><th>Last changed</th><th>Days since change</th><th></th></tr></thead><tbody id="reminder-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ GENERATOR -->
+      <section class="page" id="page-generator" hidden>
+        <header class="page-head"><div><h2>Password generator</h2><p class="muted">Generated on the server with Python's <code>secrets</code> module.</p></div></header>
+        <div class="gen-grid">
+          <div class="panel gen-output">
+            <div class="gen-display" id="gen-display" aria-live="polite">—</div>
+            <div class="meter"><div class="meter-bar" id="gen-meter"></div></div>
+            <p class="meter-text" id="gen-meter-text"></p>
+            <div class="composition" id="gen-composition"></div>
+            <div class="row">
+              <button class="btn btn-primary" id="gen-btn" type="button">Generate</button>
+              <button class="btn" id="gen-copy" type="button">Copy</button>
+              <button class="btn btn-ghost" id="gen-use" type="button">Save as new password</button>
+            </div>
+          </div>
+          <form class="panel gen-options" id="gen-form">
+            <label for="gen-length">Length <output id="gen-length-out">20</output></label>
+            <input type="range" id="gen-length" min="8" max="64" value="20">
+            <label class="check"><input type="checkbox" id="gen-upper" checked> Uppercase (A–Z)</label>
+            <label class="check"><input type="checkbox" id="gen-lower" checked> Lowercase (a–z)</label>
+            <label class="check"><input type="checkbox" id="gen-digits" checked> Numbers (0–9)</label>
+            <label class="check"><input type="checkbox" id="gen-symbols" checked> Symbols (!@#$…)</label>
+            <label class="check"><input type="checkbox" id="gen-ambiguous"> Avoid look-alikes (I, l, 1, O, 0)</label>
+            <label for="gen-count">How many</label>
+            <select id="gen-count"><option>1</option><option>5</option><option>10</option></select>
+          </form>
+          <div class="panel gen-more" id="gen-more" hidden>
+            <h3>More passwords</h3>
+            <ul class="gen-list" id="gen-list"></ul>
+          </div>
+          <div class="panel">
+            <h3>Check a password</h3>
+            <p class="muted">Analysed locally by the backend; nothing is saved or sent elsewhere.</p>
+            <div class="pw-field"><input id="check-input" type="password" aria-label="Password to check" autocomplete="off"><button type="button" class="icon-btn" data-toggle-pw="check-input">Show</button></div>
+            <div class="meter"><div class="meter-bar" id="check-meter"></div></div>
+            <p class="meter-text" id="check-text"></p>
+            <ul class="issue-list" id="check-issues"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ ANALYTICS -->
+      <section class="page" id="page-analytics" hidden>
+        <header class="page-head">
+          <div><h2>Analytics</h2><p class="muted">Every chart below is a SQL query against your vault. No plaintext is used.</p></div>
+          <button class="btn btn-ghost" id="reanalyze-btn" type="button">Re-analyse passwords</button>
+        </header>
+        <div class="stats" id="an-tiles"></div>
+        <div class="an-grid">
+          <div class="panel span-2"><h3>Passwords by category</h3><div id="chart-an-category"></div></div>
+          <div class="panel"><h3>Security distribution</h3><div id="chart-an-strength"></div></div>
+          <div class="panel span-2"><h3>Passwords added per month</h3><div id="chart-an-month"></div></div>
+          <div class="panel"><h3>Websites with the most credentials</h3><div id="chart-an-websites"></div></div>
+          <div class="panel"><h3>Average strength by category</h3><div id="chart-an-catscore"></div></div>
+          <div class="panel"><h3>Password age</h3><div id="chart-an-age"></div></div>
+          <div class="panel"><h3>Reused passwords</h3><ul class="recent" id="an-reused"></ul></div>
+          <div class="panel span-2"><h3>Security score history</h3><div id="chart-an-score"></div></div>
+          <div class="panel"><h3>Meeting all requirements</h3><div id="chart-an-req"></div><p class="muted small">Strong, 12+ characters, not reused and changed within the reminder age.</p></div>
+          <div class="panel span-2"><h3>Tags (many-to-many)</h3><div id="chart-an-tags"></div></div>
+          <div class="panel"><h3>Activity by type</h3><div id="chart-an-activity"></div></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ ACTIVITY -->
+      <section class="page" id="page-activity" hidden>
+        <header class="page-head">
+          <div><h2>Activity</h2><p class="muted">Written by PostgreSQL triggers on every change. Only field names are logged, never values.</p></div>
+          <div class="row head-tools">
+          <input type="search" id="activity-search" placeholder="Search website or description" aria-label="Search activity">
+          <select id="activity-order" aria-label="Sort"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+          <select id="activity-filter" aria-label="Filter by action">
+            <option value="">All events</option>
+            <option value="CREATE">Added</option>
+            <option value="UPDATE">Edited</option>
+            <option value="PASSWORD_CHANGE">Password changed</option>
+            <option value="DELETE">Deleted</option>
+            <option value="UNLOCK">Unlocked</option>
+            <option value="UNLOCK_FAILED">Failed unlock</option>
+            <option value="LOCK">Locked</option>
+            <option value="MASTER_PASSWORD_CHANGE">Master password changed</option>
+            <option value="COPY_PASSWORD">Password copied</option>
+            <option value="COPY_USERNAME">Username copied</option>
+            <option value="FAVORITE_ADD">Favorite added</option>
+            <option value="FAVORITE_REMOVE">Favorite removed</option>
+            <option value="TRASH">Moved to Trash</option>
+            <option value="RESTORE">Restored</option>
+            <option value="HISTORY_RESTORE">History restored</option>
+            <option value="NOTE_CREATE">Note created</option>
+            <option value="NOTE_UPDATE">Note updated</option>
+            <option value="NOTE_TRASH">Note trashed</option>
+            <option value="NOTE_DELETE">Note deleted</option>
+            <option value="IMPORT">Imported</option>
+            <option value="EXPORT">Exported</option>
+            <option value="SETTINGS_CHANGE">Settings changed</option>
+            <option value="AUDIT_RESOLVE">Audit finding resolved</option>
+          </select>
+          </div>
+        </header>
+        <div class="stats" id="activity-tiles"></div>
+        <div class="table-wrap">
+          <table class="activity-table">
+            <thead><tr><th>When</th><th>Event</th><th>Website</th><th>Details</th></tr></thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+          <div class="empty" id="activity-empty" hidden>No events match.</div>
+        </div>
+        <div class="pager">
+          <button class="btn btn-ghost" type="button" id="act-prev">Previous</button>
+          <span id="act-page" class="muted"></span>
+          <button class="btn btn-ghost" type="button" id="act-next">Next</button>
+        </div>
+      </section>
+
+      <!-- ------------------------------ SQL LAB -->
+      <section class="page" id="page-sql" hidden>
+        <header class="page-head"><div><h2>SQL Lab</h2><p class="muted">The exact queries the app runs, executed live and read-only against your vault.</p></div></header>
+        <div class="sql-grid">
+          <nav class="panel sql-list" aria-label="Queries">
+            <button type="button" class="btn btn-wide editor-btn" id="sql-open-editor">Write your own SELECT</button>
+            <div id="sql-list"></div>
+          </nav>
+          <div class="panel sql-view">
+            <h3 id="sql-title">Pick a query</h3>
+            <p class="muted sql-explain" id="sql-explain"></p>
+            <div id="sql-editor-box" hidden>
+              <textarea id="sql-editor" rows="8" spellcheck="false" aria-label="SQL query">SELECT cat.category_name, COUNT(*) AS passwords, ROUND(AVG(m.strength_score), 1) AS avg_strength
+FROM credentials c
+JOIN categories cat USING (category_id)
+JOIN password_metrics m USING (credential_id)
+GROUP BY cat.category_name
+ORDER BY passwords DESC</textarea>
+              <div class="row"><button class="btn btn-primary" type="button" id="sql-run-custom">Execute query</button>
+                <span class="muted small">Read-only SELECT. Runs as a restricted PostgreSQL role that can only read these views:</span></div>
+              <div class="schema-list" id="sql-schema"></div>
+            </div>
+            <div class="sql-params" id="sql-params"></div>
+            <pre class="sql-code" id="sql-code"></pre>
+            <p class="sql-meta" id="sql-meta"></p>
+            <div class="table-wrap"><table class="result-table" id="sql-result"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ IMPORT & EXPORT -->
+      <section class="page" id="page-transfer" hidden>
+        <header class="page-head"><div><h2>Import &amp; export</h2><p class="muted">Bring passwords in from a CSV file, or keep an encrypted backup of the whole vault.</p></div></header>
+        <div class="transfer-grid">
+          <div class="panel span-2">
+            <h3>Import from CSV</h3>
+            <p class="muted">Columns: <code>name</code> or <code>url</code> and <code>password</code> are required; <code>username</code>, <code>category</code> and <code>notes</code> are optional. Chrome, Firefox and Bitwarden exports work.</p>
+            <div class="row"><input type="file" id="csv-file" accept=".csv,text/csv" aria-label="CSV file"><button class="btn" type="button" id="csv-preview">Preview</button></div>
+            <div id="csv-result" hidden>
+              <p id="csv-summary" class="csv-summary"></p>
+              <div class="table-wrap"><table><thead><tr><th>Line</th><th>Website</th><th>Username</th><th>Password</th><th>Category</th><th>Status</th></tr></thead><tbody id="csv-body"></tbody></table></div>
+              <label class="check"><input type="checkbox" id="csv-confirm"> I understand this file contains plaintext passwords. I'll delete it after the import.</label>
+              <button class="btn btn-primary" type="button" id="csv-commit">Import valid rows</button>
+            </div>
+          </div>
+          <form class="panel" id="export-form" novalidate>
+            <h3>Export encrypted backup</h3>
+            <p class="muted">Creates a <code>.whbackup</code> file encrypted with a passphrase (Argon2id + AES-256-GCM). Nothing is exported in plaintext.</p>
+            <label for="exp-pass">Backup passphrase (10+ characters)</label><input id="exp-pass" type="password" autocomplete="new-password">
+            <label for="exp-pass2">Confirm passphrase</label><input id="exp-pass2" type="password" autocomplete="new-password">
+            <label class="check"><input type="checkbox" id="exp-confirm"> I'll keep this passphrase safe. Without it the backup can't be opened.</label>
+            <p class="form-error" id="exp-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Download backup</button>
+          </form>
+          <form class="panel" id="restore-form" novalidate>
+            <h3>Restore from backup</h3>
+            <p class="muted">Adds the passwords and notes from a <code>.whbackup</code> file. Entries you already have are skipped.</p>
+            <label for="restore-file">Backup file</label><input id="restore-file" type="file" accept=".whbackup,application/json">
+            <label for="restore-pass">Backup passphrase</label><input id="restore-pass" type="password" autocomplete="off">
+            <label class="check"><input type="checkbox" id="restore-confirm"> Add the backup's entries to this vault</label>
+            <p class="form-error" id="restore-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Restore backup</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ------------------------------ TRASH -->
+      <section class="page" id="page-trash" hidden>
+        <header class="page-head">
+          <div><h2>Trash</h2><p class="muted">Deleted passwords and notes stay here until you restore them or delete them permanently.</p></div>
+          <button class="btn btn-danger" type="button" id="trash-empty">Empty Trash</button>
+        </header>
+        <div class="panel">
+          <h3>Passwords</h3>
+          <div class="table-wrap"><table><thead><tr><th>Website</th><th>Category</th><th>Deleted</th><th></th></tr></thead><tbody id="trash-creds"></tbody></table></div>
+        </div>
+        <div class="panel trash-notes">
+          <h3>Secure notes</h3>
+          <div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Deleted</th><th></th></tr></thead><tbody id="trash-notes"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ------------------------------ SETTINGS -->
+      <section class="page" id="page-settings" hidden>
+        <header class="page-head"><div><h2>Settings</h2></div></header>
+        <div class="settings-grid">
+          <form class="panel" id="master-form" novalidate>
+            <h3>Change master password</h3>
+            <label for="cur-pw">Current master password</label>
+            <input id="cur-pw" type="password" autocomplete="current-password" required>
+            <label for="new-pw">New master password</label>
+            <input id="new-pw" type="password" autocomplete="new-password" required minlength="10">
+            <div class="meter"><div class="meter-bar" id="new-pw-meter"></div></div>
+            <label for="new-pw2">Confirm new master password</label>
+            <input id="new-pw2" type="password" autocomplete="new-password" required>
+            <p class="form-error" id="master-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Change master password</button>
+          </form>
+          <form class="panel" id="lock-form">
+            <h3>Automatic locking</h3>
+            <p class="muted">Lock the vault after this many minutes without activity.</p>
+            <label for="autolock">Minutes</label>
+            <select id="autolock">
+              <option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="30">30</option><option value="60">60</option><option value="0">Never</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Save</button>
+            <hr>
+            <h3>Lock now</h3>
+            <p class="muted">Removes the decryption key from memory.</p>
+            <button class="btn" type="button" id="lock-now">Lock vault</button>
+          </form>
+          <form class="panel" id="prefs-form" novalidate>
+            <h3>Preferences</h3>
+            <label for="pref-stale">Password-age reminder (days)</label>
+            <input id="pref-stale" type="number" min="30" max="730" step="1">
+            <label for="pref-length">Default generated password length</label>
+            <input id="pref-length" type="number" min="8" max="64" step="1">
+            <label for="pref-theme">Theme</label>
+            <select id="pref-theme"><option value="emerald">Emerald (default)</option><option value="oled">OLED black</option></select>
+            <button class="btn btn-primary" type="submit">Save preferences</button>
+            <hr>
+            <h3>Vault backup</h3>
+            <p class="muted">Download an encrypted backup of every password and note.</p>
+            <a class="btn" href="#transfer">Open Import &amp; export</a>
+          </form>
+          <div class="panel">
+            <h3>Database connection</h3>
+            <dl class="kv" id="db-info"></dl>
+            <button class="btn btn-ghost" type="button" id="db-refresh">Check again</button>
+          </div>
+          <div class="panel" id="legacy-panel" hidden>
+            <h3>Legacy passwords</h3>
+            <p class="muted" id="legacy-text"></p>
+            <button class="btn" type="button" id="legacy-import">Import and encrypt</button>
+          </div>
+          <div class="panel">
+            <h3>About</h3>
+            <dl class="kv" id="app-info"></dl>
+            <p class="muted">API documentation: <a href="/docs" target="_blank" rel="noopener">/docs</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============================== DIALOGS =============================== -->
+  <dialog id="cred-dialog" class="dialog">
+    <form id="cred-form" method="dialog" novalidate>
+      <h3 id="cred-title">Add password</h3>
+      <div class="form-grid">
+        <div><label for="f-website">Website name</label><input id="f-website" name="website_name" required maxlength="100"></div>
+        <div><label for="f-url">Website URL</label><input id="f-url" name="website_url" placeholder="https://example.com" maxlength="2048"></div>
+        <div><label for="f-username">Username or email <small>(optional)</small></label><input id="f-username" name="username" maxlength="320" autocomplete="off"></div>
+        <div><label for="f-category">Category</label><select id="f-category" name="category_id" required></select></div>
+        <div class="span-2">
+          <label for="f-password">Password</label>
+          <div class="pw-field">
+            <input id="f-password" name="password" type="password" required maxlength="512" autocomplete="new-password">
+            <button type="button" class="icon-btn" data-toggle-pw="f-password">Show</button>
+            <button type="button" class="icon-btn" id="f-generate">Generate</button>
+          </div>
+          <div class="meter"><div class="meter-bar" id="f-meter"></div></div>
+          <p class="meter-text" id="f-meter-text"></p>
+        </div>
+        <div class="span-2">
+          <label for="f-tags">Tags <small>(comma-separated, e.g. 2fa, personal, shared)</small></label>
+          <input id="f-tags" name="tags" maxlength="320" autocomplete="off" list="tag-suggestions">
+          <datalist id="tag-suggestions"></datalist>
+        </div>
+        <div class="span-2"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="3" maxlength="5000"></textarea></div>
+        <label class="check span-2"><input type="checkbox" id="f-fav" name="is_favorite"> Mark as favorite</label>
+      </div>
+      <p class="form-error" id="cred-error" role="alert"></p>
+      <div class="row end">
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="cred-submit">Save password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="dialog">
+    <div id="detail-body"></div>
+    <div class="row end">
+      <button class="btn btn-danger" type="button" id="detail-delete">Delete</button>
+      <button class="btn" type="button" id="detail-edit">Edit</button>
+      <button class="btn btn-ghost" type="button" data-close>Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="note-dialog" class="dialog">
+    <form id="note-form" method="dialog" novalidate>
+      <h3 id="note-dialog-title">New secure note</h3>
+      <label for="n-title">Title</label><input id="n-title" maxlength="120" required>
+      <label for="n-category">Category</label><select id="n-category"></select>
+      <label for="n-content">Content <small>(encrypted)</small></label>
+      <div class="note-content-wrap">
+        <textarea id="n-content" rows="9" maxlength="20000" spellcheck="false"></textarea>
+      </div>
+      <p class="muted small" id="n-meta"></p>
+      <p class="form-error" id="note-error" role="alert"></p>
+      <div class="row end">
+        <button class="btn btn-danger" type="button" id="note-delete" hidden>Move to Trash</button>
+        <button class="btn btn-ghost" type="button" id="note-copy" hidden>Copy content</button>
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+        <button class="btn btn-primary" type="submit" id="note-save">Save note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog-sm">
+    <h3 id="confirm-title">Delete password?</h3>
+    <p id="confirm-text" class="muted"></p>
+    <div class="row end">
+      <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirm-ok">Delete</button>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
